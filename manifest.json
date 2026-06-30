@@ -1,0 +1,24 @@
+{
+  "short_name": "تقارير ELite",
+  "name": "تقارير مبيعات ELite Code",
+  "description": "موقع تتبع ومتابعة تقارير المبيعات واليومية لنظام مبيعات ELite Code",
+  "icons": [
+    {
+      "src": "aaes.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "aaes.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#0a0e17",
+  "theme_color": "#6366f1",
+  "display": "standalone",
+  "orientation": "any"
+}

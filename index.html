@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="تقارير ELite">
+  
+  <title>تقرير المبيعات واليومية - ELite Code</title>
+  
+  <link rel="apple-touch-icon" href="aaes.png">
+  <link rel="manifest" href="manifest.json">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- شاشة إدخال السيريال (تظهر في البداية إذا لم يكن السيريال في الرابط) -->
+  <div id="serial-overlay" class="serial-overlay">
+    <div class="glass-card login-card">
+      <div class="logo-container">
+        <img src="aaes.png" alt="ELite Code Logo" class="login-logo-img">
+        <h2>تقارير مبيعات ELite Code</h2>
+        <p>نظام المتابعة اللحظية وتقارير المبيعات واليومية</p>
+      </div>
+      <form id="serial-form">
+        <div class="form-group">
+          <label for="serial-input">سيريال لوحة التحكم للتطبيق</label>
+          <input type="text" id="serial-input" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn-primary-glow btn-block">ربط ومزامنة التقارير ⚡</button>
+      </form>
+      <div id="serial-error" class="error-msg hidden"></div>
+      <div class="login-footer">
+        <span>ELite Code System © 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- واجهة لوحة التحكم الرئيسية (مخفية حتى يتم التأكد من السيريال) -->
+  <div id="dashboard-container" class="dashboard-container hidden">
+    <!-- الهيدر العلوي -->
+    <header class="main-header">
+      <div class="header-right">
+        <img src="aaes.png" alt="Logo" class="header-logo">
+        <div class="header-titles">
+          <h1>لوحة تقارير ELite Code</h1>
+          <p id="store-title">جاري تحميل المتجر...</p>
+        </div>
+      </div>
+      <div class="header-left">
+        <!-- شارة التحديث المباشر -->
+        <div class="sync-badge" id="sync-status">
+          <span class="pulse-dot"></span>
+          <span id="sync-text">متصل ومباشر</span>
+        </div>
+        <!-- زر التحديث اليدوي -->
+        <button id="refresh-btn" class="btn-refresh" title="تحديث البيانات">
+          <span class="refresh-icon">🔄</span>
+        </button>
+        <!-- زر تسجيل الخروج / تغيير السيريال -->
+        <button id="logout-btn" class="btn-logout" title="تغيير السيريال">
+          <span>❌</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- كروت الإحصائيات السريعة -->
+    <section class="stats-container">
+      <div class="stat-card sale-card">
+        <div class="stat-header">
+          <span>مبيعات اليوم</span>
+          <span class="stat-icon">💰</span>
+        </div>
+        <div class="stat-value" id="stat-sales-total">0.00 <small>ج.م</small></div>
+        <div class="stat-sub">إجمالي مبيعات اليوم الفعلية</div>
+      </div>
+
+      <div class="stat-card invoice-card">
+        <div class="stat-header">
+          <span>الفواتير المرحلة اليوم</span>
+          <span class="stat-icon">🧾</span>
+        </div>
+        <div class="stat-value" id="stat-invoices-count">0</div>
+        <div class="stat-sub">إجمالي عدد الفواتير المرحلة</div>
+      </div>
+
+      <div class="stat-card withdrawals-card">
+        <div class="stat-header">
+          <span>سحوبات اليوم</span>
+          <span class="stat-icon">💸</span>
+        </div>
+        <div class="stat-value" id="stat-withdrawals-total">0.00 <small>ج.م</small></div>
+        <div class="stat-sub">إجمالي سحوبات الصندوق اليوم</div>
+      </div>
+
+      <div class="stat-card net-card">
+        <div class="stat-header">
+          <span>صافي الصندوق الحالي</span>
+          <span class="stat-icon">🏦</span>
+        </div>
+        <div class="stat-value" id="stat-net-cash">0.00 <small>ج.م</small></div>
+        <div class="stat-sub">المبيعات بعد خصم السحوبات</div>
+      </div>
+    </section>
+
+    <!-- الشبكة الرئيسية للتقارير اللحظية -->
+    <main class="dashboard-grid">
+      <!-- الجزء الأيمن: الفواتير المرحلة اليوم خطوة بخطوة -->
+      <section class="grid-section invoices-section">
+        <div class="section-header">
+          <h2>الفواتير المرحلة اليوم (أول بأول) ⚡</h2>
+          <span class="badge" id="live-invoices-badge">0 فواتير</span>
+        </div>
+        <div class="invoices-list" id="live-invoices-list">
+          <div class="loading-placeholder">جاري تحميل الفواتير...</div>
+        </div>
+      </section>
+
+      <!-- الجزء الأيسر: التبويبات (حالة المخزن / سحوبات الصندوق) -->
+      <section class="grid-section tabs-section">
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="tab-inventory">حالة المخزن الحالي 📦</button>
+          <button class="tab-btn" data-tab="tab-withdrawals">سحوبات الصندوق اليومية 💸</button>
+        </div>
+        
+        <div class="tab-content active" id="tab-inventory">
+          <div class="search-bar">
+            <input type="text" id="inventory-search" placeholder="ابحث باسم المنتج أو القسم...">
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>المنتج</th>
+                  <th>القسم</th>
+                  <th>الكمية المتاحة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <tr>
+                  <td colspan="4" class="text-center">جاري تحميل المخزون...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-withdrawals">
+          <div class="withdrawals-list" id="withdrawals-list">
+            <div class="loading-placeholder">جاري تحميل السحوبات...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- القسم السفلي: أرشيف اليوميات المغلقة السابقة -->
+    <section class="archive-section">
+      <div class="section-header">
+        <h2>أرشيف اليوميات والتقارير المغلقة 📅</h2>
+        <span class="badge" id="archive-badge">0 يوميات</span>
+      </div>
+      <div class="archive-grid" id="archive-reports-grid">
+        <div class="loading-placeholder">جاري تحميل الأرشيف...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- توست الإشعارات الطائرة -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- مودال تفاصيل الفاتورة -->
+  <div id="invoice-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card">
+      <div class="modal-header">
+        <h3>تفاصيل الفاتورة 🧾</h3>
+        <button class="btn-close-modal" id="btn-close-invoice-modal">✕</button>
+      </div>
+      <div class="modal-body" id="invoice-modal-body">
+        <!-- سيتم ملؤها بالجافاسكريبت -->
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال تفاصيل اليومية المؤرشفة -->
+  <div id="report-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card max-width-700">
+      <div class="modal-header">
+        <h3>تفاصيل اليومية المؤرشفة 📅</h3>
+        <button class="btn-close-modal" id="btn-close-report-modal">✕</button>
+      </div>
+      <div class="modal-body" id="report-modal-body">
+        <!-- سيتم ملؤها بالجافاسكريبت -->
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال تحديث البرنامج المتوفر -->
+  <div id="modal-update-available" class="modal-overlay hidden">
+    <div class="glass-card modal-card" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3>تحديث جديد متوفر للبرنامج 🚀</h3>
+        <button class="btn-close-modal" id="btn-close-update-modal">✕</button>
+      </div>
+      <div class="modal-body text-center" style="display: flex; flex-direction: column; gap: 15px; text-align: right;">
+        <p style="font-size: 14px; color: var(--text-primary); line-height: 1.5;">
+          يتوفر إصدار جديد من برنامج المبيعات: <strong id="update-new-version" style="color: var(--secondary);">1.1.0</strong>
+        </p>
+        <div>
+          <span style="font-size: 12.5px; color: var(--text-secondary); font-weight: bold; display: block; margin-bottom: 5px;">تفاصيل ومميزات التحديث الجديد:</span>
+          <div id="update-notes-container" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); padding: 12px; border-radius: 8px; font-size: 13px; color: var(--text-secondary); max-height: 150px; overflow-y: auto; line-height: 1.6; direction: rtl;">
+            <!-- سيتم إضافة ملاحظات التحديث هنا -->
+          </div>
+        </div>
+        <div class="modal-actions" style="margin-top: 10px; display: flex; gap: 10px; width: 100%;">
+          <a id="btn-download-update" href="#" target="_blank" class="btn-primary-glow btn-block" style="flex: 2; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0;">
+            <span>تحميل التحديث الآن 📥</span>
+          </a>
+          <button id="btn-skip-update" class="btn-skip-update-style" style="flex: 1; border-radius: 10px; width: auto; height: auto; font-family: var(--font-family); font-size: 13px; font-weight: 700; margin: 0;">لاحقاً</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
